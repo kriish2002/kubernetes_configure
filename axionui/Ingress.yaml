@@ -3,10 +3,10 @@ kind: Ingress
 metadata:
   name: axionui-ingress
   namespace: default
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
+  
 spec:
-  ingressClassName: axionui
+  ingressClassName: webapprouting.kubernetes.azure.com
+  
   rules:
     - host: axionui.ashvani.online
       http:

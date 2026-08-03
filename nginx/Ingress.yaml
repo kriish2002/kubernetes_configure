@@ -3,10 +3,10 @@ kind: Ingress
 metadata:
   name: nginx-ingress
   namespace: default
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
+
 spec:
-  ingressClassName: nginx
+  ingressClassName: webapprouting.kubernetes.azure.com
+
   rules:
     - host: nginx.ashvani.online
       http:

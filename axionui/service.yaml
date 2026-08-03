@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: axionui-svc
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: axionui
   ports:
