@@ -15,5 +15,3 @@ spec:
       containers:
         - name: axionui
           image: devopsinsiders/axion-ui
- 
- 
