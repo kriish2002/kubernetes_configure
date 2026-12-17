@@ -1,0 +1,27 @@
+name: AKS and Nginx validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Validate AKS Terraform configuration
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+      - uses: helm/kind-action@v1
+      - name: Verify Nginx rollout in disposable cluster
+        run: |
+          kubectl apply -f nginx/deployment.yaml
+          kubectl rollout status deployment/nginx-deployment --timeout=120s
+      - name: Show pod diagnostics on failure
+        if: failure()
+        run: kubectl get pods,events -o wide
