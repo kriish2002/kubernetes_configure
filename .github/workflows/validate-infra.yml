@@ -20,8 +20,15 @@ jobs:
       - uses: helm/kind-action@v1
       - name: Verify Nginx rollout in disposable cluster
         run: |
-          kubectl apply -f nginx/deployment.yaml
+          set -euo pipefail
+          kubectl apply -f nginx/deployment.yaml -f nginx/service.yaml
           kubectl rollout status deployment/nginx-deployment --timeout=120s
+          kubectl port-forward service/nginx-svc 8080:80 > /tmp/nginx-forward.log 2>&1 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
       - name: Show pod diagnostics on failure
         if: failure()
-        run: kubectl get pods,events -o wide
+        run: |
+          kubectl get pods,svc,endpoints,events -o wide || true
+          cat /tmp/nginx-forward.log || true
