@@ -18,17 +18,19 @@ jobs:
           terraform init -backend=false -input=false
           terraform validate
       - uses: helm/kind-action@v1
+        with:
+          cluster_name: nginx-ci
       - name: Verify Nginx rollout in disposable cluster
         run: |
           set -euo pipefail
-          kubectl apply -f nginx/deployment.yaml -f nginx/service.yaml
-          kubectl rollout status deployment/nginx-deployment --timeout=120s
-          kubectl port-forward service/nginx-svc 8080:80 > /tmp/nginx-forward.log 2>&1 &
+          kubectl --context kind-nginx-ci apply -f nginx/deployment.yaml -f nginx/service.yaml
+          kubectl --context kind-nginx-ci rollout status deployment/nginx-deployment --timeout=120s
+          kubectl --context kind-nginx-ci port-forward service/nginx-svc 8080:80 > /tmp/nginx-forward.log 2>&1 &
           forward_pid=$!
           trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
-          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 --retry-max-time 30 --max-time 5 http://127.0.0.1:8080/
       - name: Show pod diagnostics on failure
         if: failure()
         run: |
-          kubectl get pods,svc,endpoints,events -o wide || true
+          kubectl --context kind-nginx-ci get pods,svc,endpoints,events -o wide || true
           cat /tmp/nginx-forward.log || true
