@@ -20,6 +20,8 @@ jobs:
       - uses: helm/kind-action@v1
         with:
           cluster_name: nginx-ci
+      - name: Validate AxionUI manifests without creating workloads
+        run: kubectl --context kind-nginx-ci apply --dry-run=server -f axionui/deployment.yaml -f axionui/service.yaml
       - name: Verify Nginx rollout in disposable cluster
         run: |
           set -euo pipefail
